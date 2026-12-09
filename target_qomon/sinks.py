@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from hotglue_etl_exceptions import InvalidPayloadError
+
 from target_qomon.client import QomonSink
 from target_qomon.unified_mapping import build_contact_payload
 
@@ -69,19 +71,23 @@ class ContactsSink(QomonSink):
         status = self._normalize_subscription_status(record.get("subscribe_status"))
         if record.get("subscribe_status") is None:
             return None
-        if status == "subscribed":
-            payload["black_list"] = False
 
         email_formdatas = self._email_consent_formdatas(status)
         if not email_formdatas:
             if status == "unsubscribed":
-                payload["black_list"] = True
+                raise InvalidPayloadError(
+                    "Qomon consent forms have no no_consent_email refvalue.",
+                )
+            payload["black_list"] = False
             return None
+        if status == "subscribed":
+            payload["black_list"] = False
         email_refs = {
             (form.get("id"), refvalue.get("id"))
             for form in self._cache.consent_forms
             for refvalue in form.get("refvalues") or []
-            if refvalue.get("value") in EMAIL_CONSENT_VALUES.values()
+            if isinstance(refvalue, dict)
+            and refvalue.get("value") in EMAIL_CONSENT_VALUES.values()
         }
         return self._formdatas_without(existing, email_refs) + email_formdatas
 
