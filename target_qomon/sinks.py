@@ -73,15 +73,6 @@ class ContactsSink(QomonSink):
             return None
 
         email_formdatas = self._email_consent_formdatas(status)
-        if not email_formdatas:
-            if status == "unsubscribed":
-                raise InvalidPayloadError(
-                    "Qomon consent forms have no no_consent_email refvalue.",
-                )
-            payload["black_list"] = False
-            return None
-        if status == "subscribed":
-            payload["black_list"] = False
         email_refs = {
             (form.get("id"), refvalue.get("id"))
             for form in self._cache.consent_forms
@@ -89,6 +80,15 @@ class ContactsSink(QomonSink):
             if isinstance(refvalue, dict)
             and refvalue.get("value") in EMAIL_CONSENT_VALUES.values()
         }
+        if not email_formdatas:
+            if status == "unsubscribed":
+                raise InvalidPayloadError(
+                    "Qomon consent forms have no no_consent_email refvalue.",
+                )
+            payload["black_list"] = False
+            return self._formdatas_without(existing, email_refs)
+        if status == "subscribed":
+            payload["black_list"] = False
         return self._formdatas_without(existing, email_refs) + email_formdatas
 
     @staticmethod
