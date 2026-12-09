@@ -74,6 +74,8 @@ class ContactsSink(QomonSink):
 
         email_formdatas = self._email_consent_formdatas(status)
         if not email_formdatas:
+            if status == "unsubscribed":
+                payload["black_list"] = True
             return None
         email_refs = {
             (form.get("id"), refvalue.get("id"))
