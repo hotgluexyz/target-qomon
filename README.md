@@ -20,7 +20,7 @@ pip install -e .
 | --- | --- | --- |
 | `api_key` | Yes | Qomon API key from account settings |
 | `api_base_url` | Yes | Qomon API base URL, e.g. `https://incoming.qomon.app` |
-| `only_upsert_empty_fields` | No | Only update Qomon fields that are currently empty |
+| `only_upsert_empty_fields` | No | Only update Qomon fields that are currently empty. An explicit `subscribe_status` updates consent state and clears `black_list` on subscribe; unsubscribe requires a configured `no_consent_email` refvalue. |
 | `lookup_fields` | No | Per-stream lookup fields, e.g. `{"Contacts": ["id", "email"]}` |
 | `lookup_method` | No | `sequential` (default) or `all` |
 
